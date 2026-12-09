@@ -1,22 +1,11 @@
-use nom::{
-    branch::alt,
-    bytes::complete::tag,
-    character::complete::{self, alpha1, line_ending},
-    combinator::all_consuming,
-    multi::separated_list1,
-    sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
-};
+use nom::{IResult, Parser, character::complete, combinator::all_consuming, multi::many0};
 
-type Item = usize;
+type Item = char;
 
-fn parse_line(input: &str) -> IResult<&str, Item> {
-    todo!()
+fn parse_item(input: &str) -> IResult<&str, Item> {
+    complete::anychar(input)
 }
 
 pub fn parse_input(input: &str) -> Vec<Item> {
-    all_consuming(separated_list1(line_ending, parse_line))
-        .parse(input)
-        .unwrap()
-        .1
+    all_consuming(many0(parse_item)).parse(input).unwrap().1
 }

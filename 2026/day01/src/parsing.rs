@@ -1,17 +1,14 @@
 use nom::{
-    branch::alt,
-    bytes::complete::tag,
-    character::complete::{self, alpha1, line_ending},
+    IResult, Parser,
+    character::complete::{self, line_ending},
     combinator::all_consuming,
     multi::separated_list1,
-    sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 type Item = usize;
 
 fn parse_line(input: &str) -> IResult<&str, Item> {
-    todo!()
+    complete::usize(input)
 }
 
 pub fn parse_input(input: &str) -> Vec<Item> {

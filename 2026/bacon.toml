@@ -21,7 +21,7 @@ need_stdout = true
 allow_warnings = true
 
 [jobs.print_input]
-command = ["batcat", "-p", "src/input.txt"]
+command = ["bat", "-p", "src/input.txt"]
 need_stdout = true
 default_watch = false
 
