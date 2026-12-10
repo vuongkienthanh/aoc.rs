@@ -11,7 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-nom.workspace = true
+rayon.workspace = true
 # aoc_helper.workspace = true
 
 [dev-dependencies]

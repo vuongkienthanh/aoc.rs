@@ -33,7 +33,7 @@ itertools = "~0.14"
 md-5 = "0.10.6"
 micromap = "~0.1.0"
 nom = "~8.0.0"
-rayon = "1.11.0"
+rayon = "1.12.0"
 rstest = "~0.26.1"
 tinyvec = "~1.10.0"
 

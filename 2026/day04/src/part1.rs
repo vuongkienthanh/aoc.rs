@@ -1,28 +1,28 @@
-use crate::parsing::parse_input;
+use crate::find_min_instruction;
+use rayon::prelude::*;
 
 pub fn process(_input: &str) -> usize {
-    let input = parse_input(_input);
-    println!("{input:?}");
-
-    todo!("part1");
-    // panic!("should have an answer")
+    _input
+        .par_lines()
+        .map(|line| find_min_instruction(line))
+        .sum()
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use rstest::*;
 
-    #[fixture]
-    pub fn fixture() -> &'static str {
-        r#""#
-    }
     #[rstest]
-    fn test_process_(fixture: &str) {
-        assert_eq!(process(fixture), 0);
-    }
-
-    #[rstest]
-    #[case("", 0)]
+    #[case(
+        "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???",
+        16
+    )]
     fn test_process(#[case] input: &str, #[case] expected: usize) {
         assert_eq!(process(input), expected);
     }
