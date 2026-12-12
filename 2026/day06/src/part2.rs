@@ -1,5 +1,6 @@
 use crate::parsing::parse_input;
 use crate::{make_grid, transform_input};
+use aoc_helper::coord::Point;
 
 pub fn process(
     _input: &str,
@@ -9,51 +10,45 @@ pub fn process(
     target: usize,
 ) -> (isize, isize) {
     let grid = make_grid(transform_input(parse_input(_input)));
+    let id1 = Point::from(id1);
+    let id2 = Point::from(id2);
+    let id3 = Point::from(id3);
 
     let mut actual_id1 = grid
         .indexed_iter()
-        .find_map(|((a, b), val)| (*val == 1).then_some((a as isize, b as isize)))
+        .find_map(|((a, b), val)| (*val == 1).then_some(Point(a as isize, b as isize)))
         .unwrap();
     let mut actual_id2 = grid
         .indexed_iter()
-        .find_map(|((a, b), val)| (*val == 2).then_some((a as isize, b as isize)))
+        .find_map(|((a, b), val)| (*val == 2).then_some(Point(a as isize, b as isize)))
         .unwrap();
     let mut actual_id3 = grid
         .indexed_iter()
-        .find_map(|((a, b), val)| (*val == 3).then_some((a as isize, b as isize)))
+        .find_map(|((a, b), val)| (*val == 3).then_some(Point(a as isize, b as isize)))
         .unwrap();
     let mut actual_target = grid
         .indexed_iter()
-        .find_map(|((a, b), val)| (*val == target).then_some((a as isize, b as isize)))
+        .find_map(|((a, b), val)| (*val == target).then_some(Point(a as isize, b as isize)))
         .unwrap();
 
     for _ in 0..2 {
         for _ in 0..4 {
-            let diff = (id1.0 - actual_id1.0, id1.1 - actual_id1.1);
-            if (actual_id2.0 + diff.0, actual_id2.1 + diff.1) == id2
-                && (actual_id3.0 + diff.0, actual_id3.1 + diff.1) == id3
-            {
-                return (actual_target.0 + diff.0, actual_target.1 + diff.1);
+            let diff = id1 - actual_id1;
+            if actual_id2 + diff == id2 && actual_id3 + diff == id3 {
+                return (actual_target + diff).into();
             }
-            actual_id1 = rotate(actual_id1);
-            actual_id2 = rotate(actual_id2);
-            actual_id3 = rotate(actual_id3);
-            actual_target = rotate(actual_target);
+            actual_id1 = actual_id1.rotate_right();
+            actual_id2 = actual_id2.rotate_right();
+            actual_id3 = actual_id3.rotate_right();
+            actual_target = actual_target.rotate_right();
         }
-        actual_id1 = flip(actual_id1);
-        actual_id2 = flip(actual_id2);
-        actual_id3 = flip(actual_id3);
-        actual_target = flip(actual_target);
+        actual_id1 = actual_id1.hflip();
+        actual_id2 = actual_id2.hflip();
+        actual_id3 = actual_id3.hflip();
+        actual_target = actual_target.hflip();
     }
 
     panic!("should have an answer")
-}
-
-fn rotate((a, b): (isize, isize)) -> (isize, isize) {
-    (b, -a)
-}
-fn flip((a, b): (isize, isize)) -> (isize, isize) {
-    (-a, b)
 }
 
 #[cfg(test)]
