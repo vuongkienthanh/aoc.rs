@@ -1,21 +1,39 @@
 use nom::{
-    branch::alt,
-    bytes::complete::tag,
-    character::complete::{self, alpha1, line_ending},
-    combinator::all_consuming,
-    multi::separated_list1,
-    sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete,
+    combinator::all_consuming, multi::separated_list1, sequence::delimited,
 };
 
-type Item = usize;
+#[derive(Debug)]
+pub enum Item {
+    Push(usize),
+    Mul(usize),
+    Div(usize),
+    Replace(usize, usize),
+    Oct,
+    Bksp,
+}
 
-fn parse_line(input: &str) -> IResult<&str, Item> {
-    todo!()
+fn parse_item(input: &str) -> IResult<&str, Item> {
+    alt((
+        delimited(tag("["), complete::usize, tag("]")).map(|x| Item::Push(x)),
+        delimited(tag("[*"), complete::usize, tag("]")).map(|x| Item::Mul(x)),
+        delimited(tag("[/"), complete::usize, tag("]")).map(|x| Item::Div(x)),
+        (
+            tag("["),
+            complete::usize,
+            tag("->"),
+            complete::usize,
+            tag("]"),
+        )
+            .map(|(_, a, _, b, _)| Item::Replace(a, b)),
+        tag("[oct]").map(|_| Item::Oct),
+        tag("[bksp]").map(|_| Item::Bksp),
+    ))
+    .parse(input)
 }
 
 pub fn parse_input(input: &str) -> Vec<Item> {
-    all_consuming(separated_list1(line_ending, parse_line))
+    all_consuming(separated_list1(tag(" "), parse_item))
         .parse(input)
         .unwrap()
         .1

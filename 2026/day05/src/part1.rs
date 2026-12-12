@@ -1,28 +1,33 @@
 use crate::parsing::parse_input;
+use std::collections::BTreeSet;
 
 pub fn process(_input: &str) -> usize {
-    let input = parse_input(_input);
-    println!("{input:?}");
+    let buttons = parse_input(_input);
+    let mut seen = BTreeSet::from([0]);
+    let mut consider = vec![0];
+    for _ in 0..3 {
+        let mut next_consider = vec![];
+        for value in consider {
+            for button in &buttons {
+                let next_value = button.apply(value);
+                if seen.insert(next_value) {
+                    next_consider.push(next_value);
+                }
+            }
+        }
+        consider = next_consider;
+    }
 
-    todo!("part1");
-    // panic!("should have an answer")
+    seen.into_iter().sum()
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use rstest::*;
 
-    #[fixture]
-    pub fn fixture() -> &'static str {
-        r#""#
-    }
     #[rstest]
-    fn test_process_(fixture: &str) {
-        assert_eq!(process(fixture), 0);
-    }
-
-    #[rstest]
-    #[case("", 0)]
+    #[case("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268)]
     fn test_process(#[case] input: &str, #[case] expected: usize) {
         assert_eq!(process(input), expected);
     }
