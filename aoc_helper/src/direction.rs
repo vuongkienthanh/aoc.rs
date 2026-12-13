@@ -1,68 +1,32 @@
-//! Directions with some methods
-
+/// assume (row, col)
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
-pub enum Direction {
-    Up,
-    Down,
-    Left,
-    Right,
-}
+pub struct Direction(isize, isize);
 
 impl Direction {
-    pub fn turn_right(&self) -> Self {
-        use Direction::*;
-        match self {
-            Up => Right,
-            Down => Left,
-            Left => Up,
-            Right => Down,
-        }
+    pub const UP: Self = Direction(-1, 0);
+    pub const DOWN: Self = Direction(1, 0);
+    pub const LEFT: Self = Direction(0, -1);
+    pub const RIGHT: Self = Direction(0, 1);
+
+    pub fn turn_right(self) -> Self {
+        Direction(self.1, -self.0)
     }
-    pub fn turn_left(&self) -> Self {
-        use Direction::*;
-        match self {
-            Up => Left,
-            Down => Right,
-            Left => Down,
-            Right => Up,
-        }
+    pub fn turn_left(self) -> Self {
+        Direction(-self.1, self.0)
     }
-    pub fn opposite(&self) -> Self {
-        use Direction::*;
-        match self {
-            Up => Down,
-            Down => Up,
-            Left => Right,
-            Right => Left,
+    pub fn turn_back(self) -> Self {
+        Direction(-self.0, -self.1)
+    }
+    pub fn jump(self, n: usize) -> Self {
+        if self.0 == 0 {
+            Direction(0, self.1 * n as isize)
+        } else {
+            Direction(self.0 * n as isize, 0)
         }
     }
 }
-
-pub fn step(dir: Direction) -> (isize, isize) {
-    match dir {
-        Direction::Up => (-1, 0),
-        Direction::Down => (1, 0),
-        Direction::Left => (0, -1),
-        Direction::Right => (0, 1),
-    }
-}
-
-pub fn many_steps(dir: Direction, count: usize) -> Vec<(isize, isize)> {
-    use std::iter::repeat_n;
-    match dir {
-        Direction::Up => repeat_n(-1, count).map(|x| (x, 0)).collect(),
-        Direction::Down => repeat_n(1, count).map(|x| (x, 0)).collect(),
-        Direction::Left => repeat_n(-1, count).map(|y| (0, y)).collect(),
-        Direction::Right => repeat_n(1, count).map(|y| (0, y)).collect(),
-    }
-}
-
-pub fn jump(dir: Direction, count: usize) -> (isize, isize) {
-    let count = count as isize;
-    match dir {
-        Direction::Up => (-count, 0),
-        Direction::Down => (count, 0),
-        Direction::Left => (0, -count),
-        Direction::Right => (0, count),
+impl From<Direction> for (isize, isize) {
+    fn from(value: Direction) -> (isize, isize) {
+        (value.0, value.1)
     }
 }
