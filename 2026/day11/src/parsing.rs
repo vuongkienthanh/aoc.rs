@@ -8,15 +8,22 @@ use nom::{
     sequence::{preceded, terminated},
 };
 
+#[derive(Debug, Clone)]
 pub enum Action {
     Add(isize),
     Sub(isize),
 }
-type Condition = Box<dyn Fn(isize) -> bool>;
 
+#[derive(Debug)]
+pub enum Condition {
+    Gt(isize),
+    Lt(isize),
+}
+
+#[derive(Debug)]
 pub struct Line {
-    pub action: Action,
     pub condition: Option<Condition>,
+    pub action_true: Action,
 }
 
 fn parse_line(input: &str) -> IResult<&str, Line> {
@@ -29,14 +36,15 @@ fn parse_line(input: &str) -> IResult<&str, Line> {
             )),
         ),
         alt((
-            preceded(tag(" if acc > "), complete::isize)
-                .map(|x| Some(Box::new(move |acc| acc > x) as Condition)),
-            preceded(tag(" if acc < "), complete::isize)
-                .map(|x| Some(Box::new(move |acc| acc < x) as Condition)),
+            preceded(tag(" if acc > "), complete::isize).map(|x| Some(Condition::Gt(x))),
+            preceded(tag(" if acc < "), complete::isize).map(|x| Some(Condition::Lt(x))),
             tag("").map(|_| None),
         )),
     )
-        .map(|(action, condition)| Line { action, condition })
+        .map(|(action_true, condition)| Line {
+            condition,
+            action_true,
+        })
         .parse(input)
 }
 

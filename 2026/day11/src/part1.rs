@@ -1,22 +1,23 @@
-use crate::parsing::{Action, parse_input};
+use crate::compress;
+use crate::parsing::{Action, Condition, parse_input};
 
 pub fn process(_input: &str) -> isize {
-    let input = parse_input(_input);
+    let input = compress(parse_input(_input));
     let mut acc = 2026;
     for line in input {
-        match line.condition {
-            Some(condition) => {
-                if (condition)(acc) {
-                    match line.action {
-                        Action::Add(x) => acc += x,
-                        Action::Sub(x) => acc = x - acc,
-                    }
-                }
-            }
-            None => match line.action {
+        if match line.condition {
+            Condition::Gt(x) => acc > x,
+            Condition::Lt(x) => acc < x,
+        } {
+            match line.action_true {
                 Action::Add(x) => acc += x,
                 Action::Sub(x) => acc = x - acc,
-            },
+            }
+        } else {
+            match line.action_false {
+                Action::Add(x) => acc += x,
+                Action::Sub(x) => acc = x - acc,
+            }
         }
     }
     acc
