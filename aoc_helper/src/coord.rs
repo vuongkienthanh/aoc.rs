@@ -1,5 +1,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Point(pub isize, pub isize);
+pub type Direction = Point;
+pub type IVec2D = Point;
 
 impl std::ops::Add for Point {
     type Output = Self;
@@ -67,6 +69,10 @@ impl From<Point> for (isize, isize) {
 }
 
 impl Point {
+    pub const UP: Self = Point(-1, 0);
+    pub const DOWN: Self = Point(1, 0);
+    pub const LEFT: Self = Point(0, -1);
+    pub const RIGHT: Self = Point(0, 1);
     pub fn rotate_right(&self) -> Self {
         Point(self.1, -self.0)
     }
