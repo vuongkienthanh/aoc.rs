@@ -52,7 +52,7 @@ impl std::ops::DivAssign<isize> for Point {
 impl std::ops::Neg for Point {
     type Output = Self;
     fn neg(self) -> Self {
-        Point(-self.0, self.1)
+        Point(-self.0, -self.1)
     }
 }
 impl From<(isize, isize)> for Point {
