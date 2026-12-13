@@ -1,22 +1,35 @@
 use nom::{
-    branch::alt,
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{self, alpha1, line_ending},
     combinator::all_consuming,
-    multi::separated_list1,
-    sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
+    sequence::preceded,
 };
 
-type Item = usize;
-
-fn parse_line(input: &str) -> IResult<&str, Item> {
-    todo!()
+fn parse_seed(input: &str) -> IResult<&str, &str> {
+    preceded(tag("Seed: "), alpha1).parse(input)
 }
 
-pub fn parse_input(input: &str) -> Vec<Item> {
-    all_consuming(separated_list1(line_ending, parse_line))
-        .parse(input)
-        .unwrap()
-        .1
+fn parse_password_start(input: &str) -> IResult<&str, usize> {
+    preceded(tag("Password start: "), complete::usize).parse(input)
+}
+
+fn parse_password_length(input: &str) -> IResult<&str, usize> {
+    preceded(tag("Password length: "), complete::usize).parse(input)
+}
+
+pub fn parse_input(input: &str) -> (&str, usize, usize) {
+    all_consuming(
+        (
+            parse_seed,
+            line_ending,
+            parse_password_start,
+            line_ending,
+            parse_password_length,
+        )
+            .map(|(seed, _, start, _, length)| (seed, start, length)),
+    )
+    .parse(input)
+    .unwrap()
+    .1
 }
