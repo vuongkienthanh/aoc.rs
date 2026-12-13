@@ -18,11 +18,7 @@ impl Direction {
         Direction(-self.0, -self.1)
     }
     pub fn jump(self, n: usize) -> Self {
-        if self.0 == 0 {
-            Direction(0, self.1 * n as isize)
-        } else {
-            Direction(self.0 * n as isize, 0)
-        }
+        Direction(self.0 * n as isize, self.1 * n as isize)
     }
 }
 impl From<Direction> for (isize, isize) {
