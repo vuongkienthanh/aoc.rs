@@ -47,5 +47,5 @@ acc = acc + -359"#
     #[rstest]
     fn test_process_(fixture: &str) {
         assert_eq!(process(fixture), 3545);
-    }>
+    }
 }

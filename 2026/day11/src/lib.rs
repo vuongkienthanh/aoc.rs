@@ -20,7 +20,6 @@ fn merge_action(a: Action, b: Action) -> Action {
 }
 
 fn compress(input: Vec<Line>) -> Vec<Instruction> {
-    // println!("before compression len={}", input.len());
     let mut ans = vec![];
     let mut current: Action = Action::Add(0);
 
@@ -47,9 +46,5 @@ fn compress(input: Vec<Line>) -> Vec<Instruction> {
     last.action_true = merge_action(last.action_true.clone(), current.clone());
     last.action_false = merge_action(last.action_false.clone(), current);
 
-    // println!("after compression len={}", ans.len());
-    // for line in &ans {
-    //     println!("{line:?}");
-    // }
     ans
 }

@@ -8,13 +8,13 @@ use nom::{
     sequence::{preceded, terminated},
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum Action {
     Add(isize),
     Sub(isize),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum Condition {
     Gt(isize),
     Lt(isize),

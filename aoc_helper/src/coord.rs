@@ -67,6 +67,29 @@ impl From<Point> for (isize, isize) {
     }
 }
 
+/// used when there are walls on 4 sides of the map
+impl std::ops::Add<Point> for (usize, usize) {
+    type Output = Self;
+    fn add(self: Self, rhs: Point) -> Self {
+        (
+            self.0.strict_add_signed(rhs.0),
+            self.1.strict_add_signed(rhs.1),
+        )
+    }
+}
+/// used when there is no wall on 4 sides of the map
+pub fn checked_add_point(
+    a: (usize, usize),
+    b: Point,
+    rows: usize,
+    cols: usize,
+) -> Option<(usize, usize)> {
+    match (a.0.checked_add_signed(b.0), a.1.checked_add_signed(b.1)) {
+        (Some(c0), Some(c1)) if c0 < rows && c1 < cols => Some((c0, c1)),
+        _ => None,
+    }
+}
+
 impl Point {
     pub const UP: Self = Point(-1, 0);
     pub const DOWN: Self = Point(1, 0);
@@ -95,9 +118,24 @@ impl Point {
         [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT]
     }
     pub fn adjx(&self) -> [Self; 4] {
-        [Self::TOPLEFT, Self::TOPRIGHT, Self::BOTTOMLEFT, Self::BOTTOMRIGHT]
+        [
+            Self::TOPLEFT,
+            Self::TOPRIGHT,
+            Self::BOTTOMLEFT,
+            Self::BOTTOMRIGHT,
+        ]
     }
-    pub fn adj8(&self) -> [Self; 4] {
-        [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT, Self::TOPLEFT, Self::TOPRIGHT, Self::BOTTOMLEFT, Self::BOTTOMRIGHT]
+    pub fn adj8(&self) -> [Self; 8] {
+        [
+            Self::TOP,
+            Self::BOTTOM,
+            Self::LEFT,
+            Self::RIGHT,
+            Self::TOPLEFT,
+            Self::TOPRIGHT,
+            Self::BOTTOMLEFT,
+            Self::BOTTOMRIGHT,
+        ]
     }
 }
+

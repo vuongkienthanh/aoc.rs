@@ -3,32 +3,27 @@ use aoc_helper::coord::Point;
 use fxhash::FxHashMap;
 
 pub fn process(_input: &str) -> (isize, isize) {
-    let mut input = parse_input(_input);
-    let mut known = input
-        .extract_if(.., |line| match line {
-            Line::At { name, point } => true,
-            _ => false,
-        })
-        .map(|line| match line {
-            Line::At { name, point } => (name, point),
-            _ => unreachable!(),
-        })
-        .collect::<FxHashMap<&str, Point>>();
-
-    // for (k, v) in known {
-    //     println!("{k}: {v:?}");
-    // }
-
-    todo!("part1");
-    // panic!("should have an answer")
+    let mut input: FxHashMap<&str, Line<'_>> = parse_input(_input).into_iter().collect();
+    let mut known: FxHashMap<&str, Point> = FxHashMap::default();
+    locate("SHOVEL", &mut input, &mut known).into()
 }
 
 fn locate<'a>(
     name: &'a str,
-    input: &mut Vec<Line<'a>>,
-    known: &mut FxHashMap<&str, Point>,
+    input: &mut FxHashMap<&'a str, Line<'a>>,
+    known: &mut FxHashMap<&'a str, Point>,
 ) -> Point {
-    todo!()
+    if let Some(p) = known.get(name) {
+        *p
+    } else {
+        let p = match input.remove(name).unwrap() {
+            Line::At { point } => point,
+            Line::From { from, diff } => locate(from, input, known) + diff,
+            Line::Btw { a, b } => (locate(a, input, known) + locate(b, input, known)) / 2,
+        };
+        known.insert(name, p);
+        p
+    }
 }
 
 #[cfg(test)]
