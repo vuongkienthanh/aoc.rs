@@ -101,7 +101,23 @@ impl Point {
     pub const TOPRIGHT: Self = Point(-1, 1);
     pub const BOTTOMLEFT: Self = Point(1, -1);
     pub const BOTTOMRIGHT: Self = Point(1, 1);
-
+    pub const ADJ4: [Self; 4] = [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT];
+    pub const ADJX: [Self; 4] = [
+        Self::TOPLEFT,
+        Self::TOPRIGHT,
+        Self::BOTTOMLEFT,
+        Self::BOTTOMRIGHT,
+    ];
+    pub const ADJ8: [Self; 8] = [
+        Self::TOP,
+        Self::BOTTOM,
+        Self::LEFT,
+        Self::RIGHT,
+        Self::TOPLEFT,
+        Self::TOPRIGHT,
+        Self::BOTTOMLEFT,
+        Self::BOTTOMRIGHT,
+    ];
     pub fn rotate_right(&self) -> Self {
         Point(self.1, -self.0)
     }
@@ -114,28 +130,4 @@ impl Point {
     pub fn vflip(&self) -> Self {
         Point(self.0, -self.1)
     }
-    pub fn adj4(&self) -> [Self; 4] {
-        [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT]
-    }
-    pub fn adjx(&self) -> [Self; 4] {
-        [
-            Self::TOPLEFT,
-            Self::TOPRIGHT,
-            Self::BOTTOMLEFT,
-            Self::BOTTOMRIGHT,
-        ]
-    }
-    pub fn adj8(&self) -> [Self; 8] {
-        [
-            Self::TOP,
-            Self::BOTTOM,
-            Self::LEFT,
-            Self::RIGHT,
-            Self::TOPLEFT,
-            Self::TOPRIGHT,
-            Self::BOTTOMLEFT,
-            Self::BOTTOMRIGHT,
-        ]
-    }
 }
-
