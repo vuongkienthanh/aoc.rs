@@ -1,7 +1,6 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Point(pub isize, pub isize);
 pub type Direction = Point;
-pub type IVec2D = Point;
 
 impl std::ops::Add for Point {
     type Output = Self;
@@ -73,6 +72,13 @@ impl Point {
     pub const DOWN: Self = Point(1, 0);
     pub const LEFT: Self = Point(0, -1);
     pub const RIGHT: Self = Point(0, 1);
+    pub const TOP: Self = Point(-1, 0);
+    pub const BOTTOM: Self = Point(1, 0);
+    pub const TOPLEFT: Self = Point(-1, -1);
+    pub const TOPRIGHT: Self = Point(-1, 1);
+    pub const BOTTOMLEFT: Self = Point(1, -1);
+    pub const BOTTOMRIGHT: Self = Point(1, 1);
+
     pub fn rotate_right(&self) -> Self {
         Point(self.1, -self.0)
     }
@@ -84,5 +90,14 @@ impl Point {
     }
     pub fn vflip(&self) -> Self {
         Point(self.0, -self.1)
+    }
+    pub fn adj4(&self) -> [Self; 4] {
+        [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT]
+    }
+    pub fn adjx(&self) -> [Self; 4] {
+        [Self::TOPLEFT, Self::TOPRIGHT, Self::BOTTOMLEFT, Self::BOTTOMRIGHT]
+    }
+    pub fn adj8(&self) -> [Self; 4] {
+        [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT, Self::TOPLEFT, Self::TOPRIGHT, Self::BOTTOMLEFT, Self::BOTTOMRIGHT]
     }
 }
