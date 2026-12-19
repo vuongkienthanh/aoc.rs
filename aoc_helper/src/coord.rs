@@ -1,6 +1,29 @@
+pub type UPoint = (usize, usize);
+
+pub struct Direction;
+impl Direction {
+    pub const UP: usize = 0;
+    pub const RIGHT: usize = 1;
+    pub const DOWN: usize = 2;
+    pub const LEFT: usize = 3;
+    pub const NORTH: usize = 0;
+    pub const EAST: usize = 1;
+    pub const SOUTH: usize = 2;
+    pub const WEST: usize = 3;
+
+    pub fn turn_right(dir: usize) -> usize {
+        (dir + 1) % 4
+    }
+    pub fn turn_left(dir: usize) -> usize {
+        (dir + 3) % 4
+    }
+    pub fn reverse(dir: usize) -> usize {
+        (dir + 2) % 4
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Point(pub isize, pub isize);
-pub type Direction = Point;
 
 impl std::ops::Add for Point {
     type Output = Self;
@@ -68,7 +91,7 @@ impl From<Point> for (isize, isize) {
 }
 
 /// used when there are walls on 4 sides of the map
-impl std::ops::Add<Point> for (usize, usize) {
+impl std::ops::Add<Point> for UPoint {
     type Output = Self;
     fn add(self: Self, rhs: Point) -> Self {
         (
@@ -78,45 +101,47 @@ impl std::ops::Add<Point> for (usize, usize) {
     }
 }
 /// used when there is no wall on 4 sides of the map
-pub fn checked_add_point(
-    a: (usize, usize),
-    b: Point,
-    rows: usize,
-    cols: usize,
-) -> Option<(usize, usize)> {
+pub fn checked_add_point(a: UPoint, b: Point, rows: usize, cols: usize) -> Option<UPoint> {
     match (a.0.checked_add_signed(b.0), a.1.checked_add_signed(b.1)) {
         (Some(c0), Some(c1)) if c0 < rows && c1 < cols => Some((c0, c1)),
         _ => None,
     }
 }
 
+pub fn manhattan(a: UPoint, b: UPoint) -> usize {
+    a.0.abs_diff(b.0) + a.1.abs_diff(b.1)
+}
+
 impl Point {
     pub const UP: Self = Point(-1, 0);
+    pub const RIGHT: Self = Point(0, 1);
     pub const DOWN: Self = Point(1, 0);
     pub const LEFT: Self = Point(0, -1);
-    pub const RIGHT: Self = Point(0, 1);
+
     pub const TOP: Self = Point(-1, 0);
     pub const BOTTOM: Self = Point(1, 0);
+
     pub const TOPLEFT: Self = Point(-1, -1);
     pub const TOPRIGHT: Self = Point(-1, 1);
-    pub const BOTTOMLEFT: Self = Point(1, -1);
     pub const BOTTOMRIGHT: Self = Point(1, 1);
-    pub const ADJ4: [Self; 4] = [Self::TOP, Self::BOTTOM, Self::LEFT, Self::RIGHT];
+    pub const BOTTOMLEFT: Self = Point(1, -1);
+
+    pub const ADJ4: [Self; 4] = [Self::UP, Self::RIGHT, Self::DOWN, Self::LEFT];
     pub const ADJX: [Self; 4] = [
         Self::TOPLEFT,
         Self::TOPRIGHT,
-        Self::BOTTOMLEFT,
         Self::BOTTOMRIGHT,
+        Self::BOTTOMLEFT,
     ];
     pub const ADJ8: [Self; 8] = [
-        Self::TOP,
-        Self::BOTTOM,
-        Self::LEFT,
+        Self::UP,
         Self::RIGHT,
+        Self::DOWN,
+        Self::LEFT,
         Self::TOPLEFT,
         Self::TOPRIGHT,
-        Self::BOTTOMLEFT,
         Self::BOTTOMRIGHT,
+        Self::BOTTOMLEFT,
     ];
     pub fn rotate_right(&self) -> Self {
         Point(self.1, -self.0)
