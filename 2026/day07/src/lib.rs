@@ -40,7 +40,7 @@ impl<'a> std::ops::Div<Fraction2D> for Equation2D<'a> {
     }
 }
 
-
+impl<'a> From<(&'a str, Line<'a>)> for Equation2D<'a> {
     fn from((name, line): (&'a str, Line<'a>)) -> Equation2D<'a> {
         match line {
             Line::At { point: Point(a, b) } => Equation2D {
