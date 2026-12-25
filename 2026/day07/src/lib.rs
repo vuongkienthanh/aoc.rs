@@ -5,7 +5,27 @@ pub mod part2;
 use parsing::Line;
 use num::rational::Ratio;
 
-type Fraction2D = (Ratio<isize>, Ratio<isize>);
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct Fraction2D(Ratio<isize>, Ratio<isize>);
+
+impl std::ops::Add for Fraction2D {
+    type Output = Self;
+    fn add(self, other: Self) -> Self {
+        Self(self.0 + other.0, self.1 + other.1)
+    }
+}
+impl std::ops::Mul for Fraction2D {
+    type Output = Self;
+    fn mul(self, other: Self) -> Self {
+        Self(self.0 * other.0, self.1 * other.1)
+    }
+}
+impl std::ops::Div for Fraction2D {
+    type Output = Self;
+    fn div(self, other: Self) -> Self {
+        Self(self.0 / other.0, self.1 / other.1)
+    }
+}
 
 #[derive(Debug)]
 pub struct Equation2D<'a> {
@@ -15,28 +35,45 @@ pub struct Equation2D<'a> {
 
 impl<'a> std::ops::Mul<Fraction2D> for Equation2D<'a> {
     type Output = Self;
-    fn mul(self, rhs: Fraction2D) -> Self {
+    fn mul(self, fr: Fraction2D) -> Self {
         Equation2D {
             lhs: self
                 .lhs
                 .into_iter()
-                .map(|((coeff0, coeff1), name)| ((coeff0 * rhs.0, coeff1 * rhs.1), name))
+                .map(|(coeff, name)| (coeff * fr, name))
                 .collect(),
-            rhs: (self.rhs.0 * rhs.0, self.rhs.1 * rhs.1),
+            rhs: self.rhs * fr,
         }
     }
 }
 impl<'a> std::ops::Div<Fraction2D> for Equation2D<'a> {
     type Output = Self;
-    fn div(self, rhs: Fraction2D) -> Self {
+    fn div(self, fr: Fraction2D) -> Self {
         Equation2D {
             lhs: self
                 .lhs
                 .into_iter()
-                .map(|((coeff0, coeff1), name)| ((coeff0 / rhs.0, coeff1 / rhs.1), name))
+                .map(|(coeff, name)| (coeff / fr, name))
                 .collect(),
-            rhs: (self.rhs.0 / rhs.0, self.rhs.1 / rhs.1),
+            rhs: self.rhs / fr,
         }
+    }
+}
+impl<'a> std::ops::Add for Equation2D<'a> {
+    type Output = Self;
+    fn add(mut self, other: Self) -> Self {
+        self.rhs = self.rhs + other.rhs;
+
+        for (coeff2, name2) in other.lhs {
+            for (coeff1, name1) in &mut self.lhs {
+                if *name1 == name2 {
+                    *coeff1 = *coeff1 + coeff2;
+                }
+            }
+        }
+        self.lhs
+            .retain(|(coeff, _)| *coeff != Fraction2D(Ratio::from(0), Ratio::from(0)));
+        self
     }
 }
 
@@ -44,26 +81,26 @@ impl<'a> From<(&'a str, Line<'a>)> for Equation2D<'a> {
     fn from((name, line): (&'a str, Line<'a>)) -> Equation2D<'a> {
         match line {
             Line::At { point: Point(a, b) } => Equation2D {
-                lhs: vec![((Ratio::from(1), Ratio::from(1)), name)],
-                rhs: (Ratio::from(a), Ratio::from(b)),
+                lhs: vec![(Fraction2D(Ratio::from(1), Ratio::from(1)), name)],
+                rhs: Fraction2D(Ratio::from(a), Ratio::from(b)),
             },
             Line::From {
                 from,
                 diff: Point(a, b),
             } => Equation2D {
                 lhs: vec![
-                    ((Ratio::from(1), Ratio::from(1)), name),
-                    ((Ratio::from(-1), Ratio::from(-1)), from),
+                    (Fraction2D(Ratio::from(1), Ratio::from(1)), name),
+                    (Fraction2D(Ratio::from(-1), Ratio::from(-1)), from),
                 ],
-                rhs: (Ratio::from(a), Ratio::from(b)),
+                rhs: Fraction2D(Ratio::from(a), Ratio::from(b)),
             },
             Line::Btw { a, b } => Equation2D {
                 lhs: vec![
-                    ((Ratio::from(2), Ratio::from(2)), name),
-                    ((Ratio::from(-1), Ratio::from(-1)), a),
-                    ((Ratio::from(-1), Ratio::from(-1)), b),
+                    (Fraction2D(Ratio::from(2), Ratio::from(2)), name),
+                    (Fraction2D(Ratio::from(-1), Ratio::from(-1)), a),
+                    (Fraction2D(Ratio::from(-1), Ratio::from(-1)), b),
                 ],
-                rhs: (Ratio::from(0), Ratio::from(0)),
+                rhs: Fraction2D(Ratio::from(0), Ratio::from(0)),
             },
         }
     }
