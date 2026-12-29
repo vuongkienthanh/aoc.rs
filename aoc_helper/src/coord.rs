@@ -100,6 +100,15 @@ impl std::ops::Add<Point> for UPoint {
         )
     }
 }
+impl std::ops::Sub<Point> for UPoint {
+    type Output = Self;
+    fn sub(self: Self, rhs: Point) -> Self {
+        (
+            self.0.strict_sub_signed(rhs.0),
+            self.1.strict_sub_signed(rhs.1),
+        )
+    }
+}
 /// used when there is no wall on 4 sides of the map
 pub fn checked_add_point(a: UPoint, b: Point, rows: usize, cols: usize) -> Option<UPoint> {
     match (a.0.checked_add_signed(b.0), a.1.checked_add_signed(b.1)) {
