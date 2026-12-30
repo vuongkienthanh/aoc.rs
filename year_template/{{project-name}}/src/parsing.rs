@@ -8,14 +8,14 @@ use nom::{
     IResult, Parser,
 };
 
-type Line = usize;
+type Item = usize;
 
-fn parse_line(input: &str) -> IResult<&str, Line> {
+fn parse_item(input: &str) -> IResult<&str, Item> {
     todo!()
 }
 
-pub fn parse_input(input: &str) -> Vec<Line> {
-    all_consuming(separated_list1(line_ending, parse_line))
+pub fn parse_input(input: &str) -> Vec<Item> {
+    all_consuming(separated_list1(line_ending, parse_item))
         .parse(input)
         .unwrap()
         .1
