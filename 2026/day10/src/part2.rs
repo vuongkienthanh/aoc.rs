@@ -1,13 +1,8 @@
 use aoc_helper::coord::Point;
 use grid::Grid;
-use std::collections::HashSet;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 
-#[derive(Default, Clone, Copy)]
-enum Cell {
-    #[default]
-    Wall,
-    Cost(usize),
-}
 pub fn process(_input: &str) -> usize {
     _input
         .split("\n\n")
@@ -21,89 +16,74 @@ pub fn process(_input: &str) -> usize {
         })
         .map(|region| {
             let starts: Vec<(usize, usize)> = region
-                .indexed_iter()
-                .filter_map(|(idx, c)| (c == &b'@').then_some(idx))
+                .iter_row(1)
+                .enumerate()
+                .filter_map(|(c, x)| (x == &b'@').then_some((1, c)))
                 .collect();
-            let map = build_cost_map(region);
-            let mut seen: HashSet<Vec<(usize, usize)>> = HashSet::new();
-            let mut current = vec![starts];
-            let mut step = 0;
-            'outer: loop {
-                step += 1;
-                let mut new = vec![];
-                for robots in current {
-                    for offset in Point::ADJ4 {
-                        let new_robots: Vec<(usize, usize)> = robots
-                            .iter()
-                            .map(|r| {
-                                let adj = *r + offset;
-                                if matches!(map[adj], Cell::Cost(_)) {
-                                    adj
-                                } else {
-                                    *r
-                                }
-                            })
-                            .collect();
-                        if new_robots.iter().zip(&robots).any(|(new, old)| {
-                            match (map[*new], map[*old]) {
-                                (Cell::Cost(new), Cell::Cost(old)) => new < old,
-                                _ => panic!(),
-                            }
-                        }) && seen.insert(new_robots.clone())
-                        {
-                            if new_robots.iter().all(|r| matches!(map[*r], Cell::Cost(0))) {
-                                break 'outer;
-                            }
-                            new.push(new_robots);
+            let dist = build_dist_map(region);
+            let mut heap = BinaryHeap::new();
+            heap.push((0, Reverse(0), starts.clone()));
+            let mut seen: HashMap<Vec<(usize, usize)>, usize> = HashMap::new();
+            seen.insert(starts.clone(), 0);
+            loop {
+                let (_, Reverse(step), robots) = heap.pop().unwrap();
+                if robots.iter().all(|idx| dist[*idx] == 0) {
+                    break step;
+                }
+                for offset in Point::ADJ4 {
+                    let new_robots: Vec<(usize, usize)> = robots
+                        .iter()
+                        .map(|old| {
+                            let new = *old + offset;
+                            if dist[new] < usize::MAX { new } else { *old }
+                        })
+                        .collect();
+                    if let Some(old_step) = seen.get(&new_robots) {
+                        if step + 1 >= *old_step {
+                            continue;
                         }
                     }
+                    let h = heuristic(&new_robots, &dist);
+                    seen.insert(new_robots.clone(), step + 1);
+                    heap.push((Reverse(step + h), Reverse(step + 1), new_robots));
                 }
-                current = new;
             }
-            dbg!(step)
         })
         .product()
 }
 
-fn build_cost_map(region: Grid<u8>) -> Grid<Cell> {
-    let ends: Vec<(usize, usize)> = region
-        .indexed_iter()
-        .filter_map(|(idx, c)| (c == &b'S').then_some(idx))
+fn heuristic(robots: &[(usize, usize)], map: &Grid<usize>) -> usize {
+    robots.into_iter().map(|idx| map[&idx]).max().unwrap()
+}
+
+fn build_dist_map(region: Grid<u8>) -> Grid<usize> {
+    let mut current: Vec<(usize, usize)> = region
+        .iter_row(region.rows() - 2)
+        .enumerate()
+        .filter_map(|(c, x)| (x == &b'S').then_some((region.rows() - 2, c)))
         .collect();
-    let mut seen: Grid<bool> = region.clone().map(|c| false);
-    let mut map: Grid<Cell> = region.map(|c| match c {
-        b'#' => Cell::Wall,
-        _ => Cell::Cost(0),
+    let mut map: Grid<usize> = region.map(|x| match x {
+        b'#' => usize::MAX,
+        _ => usize::MAX - 1,
     });
-    for end in ends {
-        let mut cost = 0;
-        seen[end] = true;
-        let mut current = vec![end];
-        while !current.is_empty() {
-            cost += 1;
-            let mut new = vec![];
-            for p in current {
-                for adj in Point::ADJ4.map(|offset| p + offset) {
-                    if !matches!(map[adj], Cell::Wall) && seen[adj] == false {
-                        map[adj] = Cell::Cost(cost);
-                        seen[adj] = true;
-                        new.push(adj);
-                    }
+
+    for end in &current {
+        map[*end] = 0;
+    }
+    let mut dist = 0;
+    while !current.is_empty() {
+        let mut new = vec![];
+        dist += 1;
+        for p in current {
+            for adj in Point::ADJ4.map(|offset| p + offset) {
+                if map[adj] == usize::MAX - 1 {
+                    map[adj] = dist;
+                    new.push(adj);
                 }
             }
-            current = new;
         }
+        current = new;
     }
-    for r in map.iter_rows() {
-        for c in r {
-            match c {
-                Cell::Wall => print!("## "),
-                Cell::Cost(cost) => print!("{:02} ", cost),
-            }
-        }
-        println!();
-    }
-    println!();
     map
 }
 
