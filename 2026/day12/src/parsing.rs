@@ -1,22 +1,51 @@
 use nom::{
-    branch::alt,
-    bytes::complete::tag,
-    character::complete::{self, alpha1, line_ending},
+    IResult, Parser,
+    bytes::complete::{tag, take_while1},
+    character::complete::{alphanumeric1, anychar, line_ending},
     combinator::all_consuming,
     multi::separated_list1,
-    sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
+    sequence::delimited ,
 };
 
-type Item = usize;
+type Item = (char, Vec<Vec<u8>>, Vec<Vec<u8>>);
 
-fn parse_line(input: &str) -> IResult<&str, Item> {
-    todo!()
+fn parse_name(input: &str) -> IResult<&str, char> {
+    delimited(tag("Room \""), anychar, tag("\":")).parse(input)
+}
+
+fn parse_recurse(input: &str) -> IResult<&str, Vec<Vec<u8>>> {
+    separated_list1(
+        line_ending,
+        alphanumeric1.map(|v: &str| v.as_bytes().to_vec()),
+    )
+    .parse(input)
+}
+fn parse_mundane(input: &str) -> IResult<&str, Vec<Vec<u8>>> {
+    separated_list1(
+        line_ending,
+        take_while1(|x: char| x == '.' || x == '#').map(|v: &str| v.as_bytes().to_vec()),
+    )
+    .parse(input)
+}
+
+fn parse_item(input: &str) -> IResult<&str, Item> {
+    (
+        parse_name,
+        (line_ending, line_ending),
+        parse_recurse,
+        (line_ending, line_ending),
+        parse_mundane,
+    )
+        .map(|(a, _, b, _, c)| (a, b, c))
+        .parse(input)
 }
 
 pub fn parse_input(input: &str) -> Vec<Item> {
-    all_consuming(separated_list1(line_ending, parse_line))
-        .parse(input)
-        .unwrap()
-        .1
+    all_consuming(separated_list1(
+        (line_ending, line_ending, line_ending),
+        parse_item,
+    ))
+    .parse(input)
+    .unwrap()
+    .1
 }
